@@ -1,6 +1,6 @@
 # 双语文献阅读 · bilingual-paper-reader
 
-把英文论文 doi、PDF、HTML 或粘贴的正文转换为一份可离线阅读的中英对照 HTML。阅读页沿用原文的章节标题、编号和顺序，支持逐段对照、术语释义和带备注的彩色标注。
+输入英文论文题名、论文网址或 DOI，Codex 会自行查找可访问的全文，并生成中英对照阅读页。也可以把 PDF、HTML 或粘贴的正文转换为一份可离线阅读的中英对照 HTML。阅读页沿用原文的章节标题、编号和顺序，支持逐段对照、术语释义和带备注的彩色标注。
 
 ## 安装
 
@@ -22,9 +22,13 @@ git clone https://github.com/yjiaeee/bilingual-paper-reader.git ~/.agents/skills
 
 ## 使用
 
-在 Codex 中附上论文，输入：
+在 Codex 中给出论文题名、网址或 DOI，例如：
 
-> 用 $bilingual-paper-reader 把这篇论文做成中英对照阅读页。
+> 阅读 DOI 10.1109/TIP.2021.3061276，做成中英对照。
+
+也可以直接附上论文：
+
+> 把这篇论文做成中英对照阅读页。
 
 也可以限定范围：
 
