@@ -1,6 +1,6 @@
 ---
 name: bilingual-paper-reader
-description: 将用户提供的英文论文 PDF、HTML 或正文制作为可离线阅读、逐段中英对照、可交互标注的单文件 HTML。适用于文献速读、论文对照翻译和批注文献阅读页。
+description: 将用户提供的英文论文doi、PDF、HTML 或正文制作为可离线阅读、逐段中英对照、可交互标注的单文件 HTML。适用于文献速读、论文对照翻译和批注文献阅读页。
 ---
 
 # 双语文献速读
