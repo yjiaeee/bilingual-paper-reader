@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root{--ink:#22262c;--muted:#636d79;--line:#e1e6ec;--rule:#c9d1da;--accent:#1d4e89;--zh:#2d3540;--bg:#fff;--soft:#f7f9fb;--tocw:250px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.78 Georgia,"Times New Roman","Noto Serif SC","Source Han Serif SC","Microsoft YaHei",serif}
+[id]{scroll-margin-top:18px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button,.tog{border:0;background:#fff;padding:5px 10px;font:inherit;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--soft);color:var(--accent);font-weight:600}
+.tog{border:1px solid var(--line);border-radius:6px}
+.tog.on{color:var(--accent);border-color:#b9cde3;background:var(--soft)}
+.layout{display:grid;grid-template-columns:var(--tocw) minmax(0,1fr);gap:34px;max-width:1400px;margin:0 auto;padding:26px 26px 80px}
+body.no-toc .layout{display:block}
+body.no-toc nav.toc{display:none}
+nav.toc{position:sticky;top:26px;align-self:start;display:flex;flex-direction:column;height:calc(100vh - 52px);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;border-right:1px solid var(--line);padding-right:16px}
+nav.toc ol{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;min-height:0}
+nav.toc li{margin:2px 0}
+nav.toc .level-3{padding-left:14px;font-size:13px}
+nav.toc .added{color:#8b95a1}
+nav.toc a{color:var(--muted);display:block;padding:1px 4px;border-radius:4px}
+nav.toc a:hover{background:var(--soft);text-decoration:none}
+nav.toc a.cur{color:var(--accent);font-weight:600;background:var(--soft)}
+.grip{position:absolute;top:0;right:-9px;width:18px;height:100%;cursor:col-resize;touch-action:none}
+.grip::after{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;border-radius:2px;background:transparent}
+.grip:hover::after,body.resizing .grip::after{background:#b9cde3}
+body.resizing{user-select:none;cursor:col-resize}
+#tocshow{display:none;position:fixed;left:10px;bottom:10px;z-index:30;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);padding:6px 10px;font:13px "Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,50,.08)}
+body.no-toc #tocshow{display:block}
+main{min-width:0}
+header.paper{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:26px}
+header.paper .journal{font:13px/1.4 "Segoe UI",sans-serif;color:var(--muted);letter-spacing:.02em}
+header.paper h1{font-size:29px;line-height:1.3;margin:10px 0 2px}
+header.paper .h1zh{font-size:21px;color:var(--zh);font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-weight:600;margin:0 0 12px}
+header.paper .authors{font-size:16px}
+header.paper .aff{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;padding:5px 8px;margin:0 -8px 8px;border-radius:6px}
+.pair:hover{background:#fafbfd}
+.pair p{margin:0;text-align:justify;hyphens:auto;text-wrap:pretty}
+.pair p[lang="zh-CN"]{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color:var(--zh);font-size:15.5px;line-height:1.9;text-align:left;border-left:2px solid var(--line);padding-left:14px}
+.pair:hover p[lang="zh-CN"]{border-left-color:#b9cde3}
+.pair p[lang="en"] .runin{font-style:italic}
+.pair p[lang="zh-CN"] .runin{font-weight:600}
+h2.pair,h3.pair{margin:36px -8px 14px;align-items:baseline}
+h2.pair{font-size:21px;border-bottom:1px solid var(--rule);padding-bottom:7px}
+h2.pair span[lang="en"]{font-variant:small-caps;letter-spacing:.02em}
+h3.pair{font-size:17.5px}
+h3.pair span[lang="en"]{font-style:italic}
+.heading span[lang="zh-CN"]{font-family:"Microsoft YaHei",sans-serif;color:var(--zh)}
+h2.pair:hover,h3.pair:hover{background:none}
+section.abs{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:28px}
+section.abs h2{font-size:14px;margin:0 0 8px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+ul.contrib{margin:0 0 14px;padding-left:20px}
+ul.contrib li{margin:0 0 8px}
+figure{margin:24px 0 28px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto 10px}
+figcaption .pair{margin:0;font-size:14.5px}
+details.figtext{margin-top:8px;font:13.5px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+details.figtext summary{cursor:pointer;color:var(--muted);user-select:none}
+details.figtext summary:hover{color:var(--accent)}
+details.figtext table{border-collapse:collapse;width:100%;margin-top:6px}
+details.figtext td{border-top:1px solid var(--line);padding:5px 8px;vertical-align:top}
+details.figtext td:first-child{width:38%;font-family:Georgia,serif;color:var(--muted)}
+.equation{display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0 20px;font-size:18px}
+.eqno{color:var(--muted);font-size:15px}
+.table-wrap{overflow-x:auto;margin:22px 0 28px}
+.table-wrap table{border-collapse:collapse;margin:0 auto;font:13.5px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.table-wrap caption{caption-side:top;padding-bottom:8px}
+.table-wrap caption .pair{margin:0;font-size:14px;text-align:left}
+.table-wrap th,.table-wrap td{padding:5px 9px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.table-wrap thead th{border-bottom:1px solid var(--ink)}
+.table-wrap tbody+tbody tr:first-child>*{border-top:1px solid var(--ink)}
+.table-wrap th{font-weight:600;text-align:left}
+.table-wrap tbody tr:hover{background:var(--soft)}
+.table-wrap td.l{text-align:left}
+.table-wrap tr.hd>*{border-top:1px solid var(--ink);font-weight:600}
+.table-wrap tr.dbl>*{border-bottom:3px double var(--ink)}
+.table-wrap small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+aside.note{margin:-2px 0 18px;padding:8px 12px;background:#fbfaf6;border-left:2px solid #c9b78c;font:13.5px/1.75 "Microsoft YaHei",sans-serif;color:#5e5847}
+.footnote{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:30px;padding-top:6px}
+a.cite{padding:0 1px}
+a.xref:hover{text-decoration:none;border-bottom:1px solid var(--accent)}
+button.term{all:unset;cursor:help}
+body.hl button.term{border-bottom:1px dotted #aeb9c6}
+body.hl button.term:hover,body.hl button.term:focus-visible{border-bottom-color:var(--accent);background:#eef3f9}
+#pop{position:absolute;z-index:50;max-width:360px;background:#fff;border:1px solid var(--rule);border-radius:8px;box-shadow:0 6px 24px rgba(20,30,50,.14);padding:10px 12px;font:14px/1.65 "Microsoft YaHei","Segoe UI",sans-serif;display:none}
+#pop .t{font-weight:600;color:var(--ink)}
+#pop .e{font-family:Georgia,serif;color:var(--muted);font-size:13px;margin-left:6px}
+#pop .x{margin-top:4px;color:var(--zh)}
+#pop .more{display:inline-block;margin-top:4px;font-size:12.5px}
+dl.glossary{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;font:14.5px/1.7 "Microsoft YaHei","Segoe UI",sans-serif}
+dl.glossary .gl{padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+dl.glossary .gl:target{border-color:#b9cde3;background:var(--soft)}
+dl.glossary dt{font-weight:600}
+dl.glossary dt span{font-family:Georgia,serif;font-weight:400;color:var(--muted);font-size:13.5px;margin-left:6px}
+dl.glossary dd{margin:2px 0 0;color:var(--zh)}
+ol.refs{font-size:14px;line-height:1.65;padding-left:34px}
+ol.refs li{margin:0 0 5px}
+ol.refs li:target{background:var(--soft)}
+body.zh-only .pair{grid-template-columns:1fr}
+body.zh-only .pair [lang="en"]{display:none}
+body.en-only .pair{grid-template-columns:1fr}
+body.en-only .pair [lang="zh-CN"]{display:none}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{position:fixed;left:8px;bottom:8px;top:auto;height:auto;z-index:20;border:0;padding:0;background:transparent}body.no-toc nav.toc{display:flex}nav.toc ol,.grip,#tocshow,#tochide{display:none!important}.ctrl{margin:0;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 2px 8px rgba(20,30,50,.08)}.pair{gap:12px}dl.glossary{grid-template-columns:1fr}}
+@media print{nav.toc,#pop,#tocshow,.grip{display:none!important}.layout{display:block;padding:0}details.figtext{display:block}details.figtext summary{display:none}figure,.table-wrap,.pair{break-inside:avoid}.pair:hover{background:none}body.hl button.term{border:0}}
+#reading-tools{position:fixed;right:12px;bottom:12px;z-index:35;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(20,30,50,.08)}
+#reading-tools,#reading-dialog{font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+#reading-status,#reading-error{color:var(--muted)}
+#reading-tools .tog:disabled,#reading-dialog .tog:disabled{opacity:.5;cursor:default}
+#reading-dialog{width:min(520px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);padding:0;overflow:hidden;border:1px solid var(--rule);border-radius:8px;color:var(--ink)}
+#reading-dialog[open]{display:flex;flex-direction:column}
+#reading-dialog.expanded{width:min(1000px,calc(100% - 12px));height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
+#reading-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:10px 16px;border-bottom:1px solid var(--line)}
+#reading-dialog form{min-height:0;overflow:auto;padding:12px 16px}
+#reading-dialog textarea{resize:none}
+#reading-dialog.expanded textarea{height:clamp(8em,36dvh,28em)}
+#reading-dialog.expanded #reading-quote{max-height:22dvh}
+#reading-dialog::backdrop{background:rgba(20,30,50,.24)}
+#reading-dialog h2{margin:0;font-size:18px}
+#reading-dialog :is(select,textarea){display:block;width:100%;margin:4px 0 12px;padding:5px;border:1px solid var(--rule);border-radius:4px;font:inherit}
+#reading-dialog fieldset{min-inline-size:0;margin:0;padding:0;border:0}
+#reading-quote{max-height:7em;overflow:auto;overflow-wrap:anywhere}
+#reading-error{margin:0 0 6px}
+#reading-error:empty{display:none}
+body.stacked .pair{grid-template-columns:minmax(0,1fr);gap:.45em}
+body.stacked .pair p[lang="zh-CN"]{border:0;padding-left:0}
+#reading-colors{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#reading-colors label{display:flex;align-items:center;gap:2px;padding:2px 7px;border-radius:4px;cursor:pointer;color:#222}
+::highlight(reading-yellow),::highlight(reading-yellow-note){background-color:#ffe28a}
+::highlight(reading-green),::highlight(reading-green-note){background-color:#bce8bf}
+::highlight(reading-blue),::highlight(reading-blue-note){background-color:#bfdeff}
+::highlight(reading-pink),::highlight(reading-pink-note){background-color:#f5c4d2}
+::highlight(reading-yellow-note),::highlight(reading-green-note),::highlight(reading-blue-note),::highlight(reading-pink-note){text-decoration:underline dotted #514e48}
+@media(max-width:980px){#reading-tools{bottom:78px}.ctrl{max-width:calc(100vw - 16px)}}
+@media(min-width:981px){#mode{flex-wrap:wrap}}
+@media print{#reading-tools,#reading-dialog{display:none!important}}
+</style>
+</head>
+<body class="hl">
+<div class="layout">
+<nav class="toc" id="toc"><ol>{{TOC}}</ol>
+<div class="ctrl">
+  <span class="seg" id="mode"><button class="on" data-m="" title="再次点击切换左右对照或上下对照">左右对照</button><button data-m="zh-only">仅中文</button><button data-m="en-only">仅英文</button></span>
+  <button class="tog on" id="hlbtn" type="button">术语标注</button>
+  <button class="tog" id="tochide" type="button">隐藏目录</button>
+</div>
+<div class="grip" id="grip" title="拖动调整宽度，双击复位"></div>
+</nav>
+<main>{{ARTICLE}}</main>
+</div>
+<button id="tocshow" type="button">目录</button>
+<div id="reading-tools">
+  <span id="reading-status" role="status"></span>
+  <button class="tog" id="reading-add" type="button">添加标注</button>
+  <button class="tog" id="reading-list" type="button">标注列表</button>
+</div>
+<dialog id="reading-dialog" aria-labelledby="reading-title">
+  <header><h2 id="reading-title">阅读标注</h2><button class="tog" id="reading-size" type="button">放大</button></header>
+  <form>
+    <p id="reading-error" role="status"></p>
+    <fieldset>
+      <label id="reading-existing">已标注的文字<select id="reading-select"></select></label>
+      <p id="reading-quote"></p>
+      <fieldset id="reading-colors"><legend>标注颜色</legend><label style="background:#ffe28a"><input type="radio" name="color" value="yellow">黄</label><label style="background:#bce8bf"><input type="radio" name="color" value="green">绿</label><label style="background:#bfdeff"><input type="radio" name="color" value="blue">蓝</label><label style="background:#f5c4d2"><input type="radio" name="color" value="pink">粉</label></fieldset>
+      <label>笔记（可留空）<textarea id="reading-note" rows="4"></textarea></label>
+      <button class="tog on" type="submit">保存到原文件</button>
+      <button class="tog" id="reading-delete" type="button">删除标注</button>
+      <button class="tog" id="reading-cancel" type="button">取消</button>
+    </fieldset>
+  </form>
+</dialog>
+<script type="application/json" id="reading-annotations">[]</script>
+<div id="pop" role="tooltip"></div>
+<script>
+const pop=document.getElementById('pop'),root=document.documentElement;
+let pinned=null;
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function store(k,v){try{localStorage.setItem('paper-reader_'+k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem('paper-reader_'+k)}catch(e){return null}}
+function show(el,html){
+  pop.innerHTML=html;pop.style.display='block';
+  const r=el.getBoundingClientRect(),w=pop.offsetWidth;
+  let x=window.scrollX+r.left;x=Math.min(x,window.scrollX+root.clientWidth-w-12);
+  pop.style.left=Math.max(8,x)+'px';pop.style.top=(window.scrollY+r.bottom+6)+'px';
+}
+function hide(){if(!pinned)pop.style.display='none'}
+function termHtml(k){
+  const entry=document.getElementById('term-'+k);
+  if (!entry) return '';
+  return '<div class="t">'+esc(entry.querySelector('dt').textContent)+'</div><div class="x">'+esc(entry.querySelector('dd').textContent)+'</div><a class="more" href="#term-'+encodeURIComponent(k)+'">术语表</a>';
+}
+function refHtml(n){return '<div class="x">['+esc(n)+'] '+esc(document.getElementById('ref'+n)?.textContent || '')+'</div>'}
+document.addEventListener('mouseover',e=>{
+  if(pinned)return;
+  const t=e.target.closest('button.term');if(t&&document.body.classList.contains('hl')){show(t,termHtml(t.dataset.t));return}
+  const c=e.target.closest('a.cite');if(c){show(c,refHtml(c.dataset.r));return}
+});
+document.addEventListener('mouseout',e=>{if(e.target.closest('button.term,a.cite'))hide()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button.term');
+  if(t){if(!document.body.classList.contains('hl'))return;pinned=pinned===t?null:t;if(pinned)show(t,termHtml(t.dataset.t));else pop.style.display='none';return}
+  if(!e.target.closest('#pop')){pinned=null;pop.style.display='none'}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;pop.style.display='none'}});
+const modeBar = document.getElementById('mode');
+function applyMode(mode) {
+  const bilingual = mode === '' || mode === 'stacked';
+  document.body.classList.remove('zh-only','en-only','stacked');
+  if (mode) document.body.classList.add(mode);
+  modeBar.querySelector('[data-m=""]').textContent = mode === 'stacked' ? '上下对照' : '左右对照';
+  for (const button of modeBar.querySelectorAll('button')) {
+    const active = bilingual ? button.dataset.m === '' : button.dataset.m === mode;
+    button.classList.toggle('on', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  store('mode',mode);
+}
+modeBar.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) applyMode(button.dataset.m || (button.classList.contains('on') && !document.body.classList.contains('stacked') ? 'stacked' : ''));
+});
+document.getElementById('hlbtn').addEventListener('click',e=>{
+  const on=document.body.classList.toggle('hl');e.currentTarget.classList.toggle('on',on);
+  pinned=null;pop.style.display='none';store('hl',on?'1':'0');
+});
+function setToc(hidden){document.body.classList.toggle('no-toc',hidden);store('toc',hidden?'0':'1')}
+document.getElementById('tochide').addEventListener('click',()=>setToc(true));
+document.getElementById('tocshow').addEventListener('click',()=>setToc(false));
+const grip=document.getElementById('grip');
+grip.addEventListener('pointerdown',e=>{grip.setPointerCapture(e.pointerId);document.body.classList.add('resizing')});
+grip.addEventListener('pointermove',e=>{
+  if(!document.body.classList.contains('resizing'))return;
+  const left=document.querySelector('.layout').getBoundingClientRect().left;
+  const w=Math.round(Math.min(460,Math.max(150,e.clientX-left-26)));
+  root.style.setProperty('--tocw',w+'px');store('tocw',w);
+});
+grip.addEventListener('pointerup',e=>{document.body.classList.remove('resizing');grip.releasePointerCapture(e.pointerId)});
+grip.addEventListener('dblclick',()=>{root.style.removeProperty('--tocw');store('tocw','')});
+(function(){
+  const w=load('tocw');if(w)root.style.setProperty('--tocw',w+'px');
+  if(load('toc')==='0')document.body.classList.add('no-toc');
+  if(load('hl')==='0'){document.body.classList.remove('hl');document.getElementById('hlbtn').classList.remove('on')}
+  const m=load('mode');
+  applyMode(['zh-only','en-only','stacked'].includes(m) ? m : '');
+})();
+const links=[...document.querySelectorAll('nav.toc a')],targets=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const i=targets.indexOf(en.target);links.forEach((a,j)=>a.classList.toggle('cur',j===i))}})},{rootMargin:'-40px 0px -75% 0px'});
+targets.forEach(t=>t&&io.observe(t));
+</script>
+<script>
+(() => {
+  const byId = id => document.getElementById('reading-' + id);
+  const main = document.querySelector('main');
+  const data = byId('annotations'), dialog = byId('dialog'), form = dialog.querySelector('form');
+  const controls = form.querySelector('fieldset');
+  const select = byId('select'), note = byId('note'), quote = byId('quote');
+  const status = byId('status'), error = byId('error');
+  const add = byId('add'), list = byId('list'), remove = byId('delete');
+  const fileName = decodeURIComponent(location.pathname.split('/').pop());
+  const articleText = main.textContent;
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let length = 0;
+  for (let node; (node = walker.nextNode());) {
+    if (!node.length) continue;
+    textNodes.push({node, offset: length});
+    length += node.length;
+  }
+
+  let annotations = JSON.parse(data.textContent), fileHandle, draft;
+  function paint() {
+    list.disabled = !annotations.length;
+    list.textContent = '标注列表' + (annotations.length ? '（' + annotations.length + '）' : '');
+    if (!globalThis.Highlight || !CSS.highlights) return;
+    const groups = new Map();
+    for (const {start, end, color, note} of annotations) {
+      const first = textNodes.findLast(part => part.offset <= start);
+      const last = textNodes.findLast(part => part.offset < end);
+      if (!first || !last || start >= end || end > length) continue;
+      const range = document.createRange();
+      range.setStart(first.node, start - first.offset);
+      range.setEnd(last.node, end - last.offset);
+      const key = 'reading-' + colorName(color) + (note ? '-note' : '');
+      if (!groups.has(key)) groups.set(key, new Highlight());
+      groups.get(key).add(range);
+    }
+    for (const radio of form.elements.color) {
+      for (const suffix of ['', '-note']) {
+        const key = 'reading-' + radio.value + suffix;
+        if (groups.has(key)) CSS.highlights.set(key, groups.get(key));
+        else CSS.highlights.delete(key);
+      }
+    }
+  }
+
+  function colorName(value) {
+    return ['green','blue','pink'].includes(value) ? value : 'yellow';
+  }
+
+  function showAnnotation() {
+    const item = draft ?? annotations[select.selectedIndex];
+    quote.textContent = articleText.slice(item.start, item.end).trim();
+    note.value = item.note ?? '';
+    form.elements.color.value = colorName(item.color);
+    error.textContent = '';
+  }
+
+  const sizeButton = byId('size');
+  function setExpanded(expanded) {
+    dialog.classList.toggle('expanded', expanded);
+    sizeButton.textContent = expanded ? '缩小' : '放大';
+  }
+  sizeButton.addEventListener('click', () => setExpanded(!dialog.classList.contains('expanded')));
+
+  function open(item, index = 0) {
+    setExpanded(false);
+    draft = item;
+    status.textContent = '';
+    byId('existing').hidden = remove.hidden = Boolean(draft);
+    if (!draft) {
+      select.replaceChildren(...annotations.map(({start, end}) => {
+        const excerpt = articleText.slice(start, end).trim().replace(/\s+/g, ' ');
+        return new Option(excerpt.length > 70 ? excerpt.slice(0, 70) + '…' : excerpt);
+      }));
+      select.selectedIndex = index;
+    }
+    showAnnotation();
+    dialog.showModal();
+    note.focus();
+  }
+
+  add.addEventListener('pointerdown', event => event.preventDefault());
+  add.addEventListener('click', () => {
+    const selection = window.getSelection();
+    const range = selection.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !main.contains(range.commonAncestorContainer) || !selection.toString().trim()) {
+      status.textContent = '请先选中正文文字。';
+      return;
+    }
+    const before = document.createRange();
+    before.selectNodeContents(main);
+    before.setEnd(range.startContainer, range.startOffset);
+    const start = before.toString().length;
+    open({start, end: start + range.toString().length});
+  });
+  list.addEventListener('click', () => open(null));
+  const offsets = new Map(textNodes.map(({node, offset}) => [node, offset]));
+  main.addEventListener('click', event => {
+    if (!window.getSelection().isCollapsed || event.ctrlKey || event.metaKey) return;
+    const x = event.clientX, y = event.clientY;
+    const pos = document.caretPositionFromPoint?.(x, y);
+    const caret = pos ? null : document.caretRangeFromPoint?.(x, y);
+    const node = pos?.offsetNode ?? caret?.startContainer;
+    if (!offsets.has(node)) return;
+    const boundary = pos?.offset ?? caret.startOffset;
+    // Caret APIs return a boundary; test both adjacent characters against the pointer.
+    for (const char of [boundary, boundary - 1]) {
+      if (char < 0 || char >= node.length) continue;
+      const offset = offsets.get(node) + char;
+      const covers = a => a.start <= offset && offset < a.end;
+      let index = annotations.findLastIndex(a => a.note && covers(a));
+      if (index < 0) index = annotations.findLastIndex(covers);
+      if (index < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, char);
+      range.setEnd(node, char + 1);
+      if (![...range.getClientRects()].some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) continue;
+      event.preventDefault();
+      event.stopPropagation();
+      pinned = null;
+      hide();
+      open(null, index);
+      return;
+    }
+  });
+  select.addEventListener('change', showAnnotation);
+  byId('cancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => {
+    if (controls.disabled) event.preventDefault();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    save(false);
+  });
+  remove.addEventListener('click', () => save(true));
+
+  async function save(deleting) {
+    if (controls.disabled) return;
+    if (!window.showOpenFilePicker) {
+      error.textContent = '请用桌面版 Edge 或 Chrome 打开本地 HTML 文件。';
+      return;
+    }
+
+    const next = annotations.slice();
+    if (deleting) next.splice(select.selectedIndex, 1);
+    else if (draft) next.push({...draft, note: note.value.trim(), color: form.elements.color.value});
+    else next[select.selectedIndex] = {...next[select.selectedIndex], note: note.value.trim(), color: form.elements.color.value};
+    const json = JSON.stringify(next).replace(/</g, '\\u003c');
+
+    controls.disabled = true;
+    error.textContent = '正在保存…';
+    let writable;
+    try {
+      if (!fileHandle) {
+        error.textContent = '请选择当前打开的 ' + fileName + '。';
+        [fileHandle] = await window.showOpenFilePicker({
+          types: [{description: 'HTML 文件', accept: {'text/html': ['.html', '.htm']}}]
+        });
+        if (fileHandle.name !== fileName) throw new Error('请选择当前打开的 ' + fileName + '。');
+      }
+      writable = await fileHandle.createWritable({mode: 'exclusive'});
+      const file = await fileHandle.getFile();
+      const html = new TextDecoder('utf-8', {ignoreBOM: true}).decode(await file.arrayBuffer());
+      const marker = /(<script type="application\/json" id="reading-annotations">)([\s\S]*?)<\/script>/u;
+      const match = marker.exec(html);
+      if (!match) throw new Error('所选文件缺少标注数据，请选择当前打开的 HTML。');
+      if (match[2] !== data.textContent ||
+          new DOMParser().parseFromString(html, 'text/html').querySelector('main')?.textContent !== articleText) {
+        throw new Error('所选文件的正文或标注有变化，请重新打开该文件后再试。');
+      }
+
+      const offset = match.index + match[1].length;
+      await writable.write(html.slice(0, offset) + json + html.slice(offset + match[2].length));
+      await writable.close();
+      data.textContent = json;
+      annotations = next;
+      paint();
+      dialog.close();
+      status.textContent = '已写回原文件。';
+    } catch (failure) {
+      if (writable) await writable.abort().catch(() => {});
+      fileHandle = null;
+      error.textContent = failure.name === 'Error' ? failure.message :
+        '未写入文件。请确认已授权写入，再试一次。';
+    } finally {
+      controls.disabled = false;
+    }
+  }
+
+  paint();
+})();
+</script>
+</body>
+</html>
